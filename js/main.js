@@ -8,7 +8,6 @@ const themeKey = "portfolio-theme";
 function applyTheme(theme) {
     root.dataset.theme = theme;
     const dark = theme === "dark";
-    themeButton.textContent = dark ? "☀️" : "🌙";
     themeButton.setAttribute("aria-pressed", String(dark));
     themeButton.title = dark ? "라이트 모드로 전환" : "다크 모드로 전환";
 }
@@ -42,7 +41,6 @@ function showMenu(open) {
     links.classList.toggle("active", open);
     menuButton.setAttribute("aria-expanded", String(open));
     menuButton.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
-    menuButton.textContent = open ? "×" : "☰";
 }
 
 menuButton.addEventListener("click", (event) => {

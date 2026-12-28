@@ -1,5 +1,51 @@
 "use strict";
 
+// 체험 도구는 GitHub 요청과 독립적으로 표시한다.
+const toolGrid = document.querySelector("#tools");
+const tools = [
+    {
+        name: "집중 타이머",
+        type: "timer",
+        description: "25분 동안 한 가지 일에 집중하세요. 잠시 멈췄다가 이어 갈 수 있습니다.",
+    },
+    {
+        name: "하루 가계부",
+        type: "money",
+        description: "식비와 생활비를 한 건씩 입력하면 오늘 쓴 금액을 더해 줍니다.",
+    },
+    {
+        name: "오늘의 할 일",
+        type: "tasks",
+        description: "할 일을 적고, 끝낸 항목을 체크하면 완료한 개수를 볼 수 있습니다.",
+    },
+];
+
+// 카드 표지에 쓸 아이콘
+const drawings = {
+    timer: '<circle cx="16" cy="18" r="11"/><path d="M12 2h8M16 2v5M24 10l3-3M16 11v7l5 2"/>',
+    money: '<path d="M27 11V9H6q-3 0-3 3v13q0 3 3 3h21V11M4 10l19-7v6"/><rect x="19" y="14" width="10" height="8" rx="2"/><circle cx="23" cy="18" r=".8"/>',
+    tasks: '<rect x="6" y="5" width="21" height="24" rx="3"/><rect x="12" y="2" width="9" height="6" rx="2" fill="var(--panel)"/><path d="m10 14 2 2 4-5m2 3h5m-13 7 2 2 4-5m2 3h5"/>',
+};
+
+function makeTool({ name, type, description }) {
+    const article = document.createElement("article");
+    article.classList.add("card");
+    article.innerHTML = `
+        <div class="cover" aria-hidden="true">
+            <svg viewBox="0 0 32 32">${drawings[type]}</svg>
+        </div>
+        <h3>${name}</h3>
+        <p>${description}</p>
+        <button class="launch" type="button" data-demo="${type}"
+                aria-label="${name} 직접 해보기" aria-haspopup="dialog">
+            직접 해보기
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+        </button>
+    `;
+    return article;
+}
+toolGrid.replaceChildren(...tools.map(makeTool));
+
 // STEP 29. 프로젝트 카드의 버튼을 누르면 공통 대화상자를 연다.
 // 세 도구의 기록은 현재 페이지에만 남고 새로고침하면 사라진다.
 const dialog = document.querySelector("#demo");
@@ -7,7 +53,7 @@ const player = document.querySelector("#player");
 const expenses = [];
 const todoList = [];
 
-document.querySelector("#cards").addEventListener("click", (event) => {
+toolGrid.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-demo]");
     if (!button) return;
 
