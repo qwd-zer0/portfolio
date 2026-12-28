@@ -1,38 +1,23 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>박준영 | 충남대학교 경영 26학번 포트폴리오</title>
 
-    <title>코디세이 포트폴리오</title>
-
-    <!-- CSS 연결 -->
     <link rel="stylesheet" href="./css/style.css">
 
-    <!-- JavaScript 연결 -->
     <script src="./js/main.js" defer></script>
     <script src="./js/github.js" defer></script>
     <script src="./js/demos.js" defer></script>
     <script src="./js/form.js" defer></script>
 </head>
-
 <body>
-
-    <!-- ==================== -->
-    <!-- STEP 03. Header -->
-    <!-- ==================== -->
-
+    <!-- STEP 03. 상단 메뉴 -->
     <header class="header">
-
         <nav class="wrap bar" aria-label="주요 메뉴">
+            <a class="logo" href="#home">JY Portfolio</a>
 
-            <!-- 로고 -->
-            <a class="logo" href="#home">
-                Portfolio
-            </a>
-
-            <!-- 네비게이션 메뉴 -->
             <div class="links" id="links">
                 <a href="#home">Home</a>
                 <a href="#about">About</a>
@@ -41,308 +26,145 @@
                 <a href="#contact">Contact</a>
             </div>
 
-            <!-- 다크 모드 버튼 -->
-            <button class="icon" id="theme" type="button" aria-label="다크 모드" aria-pressed="false">
-                🌙
-            </button>
+            <button class="icon" id="theme" type="button"
+                    aria-label="다크 모드" aria-pressed="false">🌙</button>
 
-            <!-- 햄버거 메뉴 버튼 -->
-            <button class="icon" id="menu" type="button" aria-label="메뉴 열기" aria-controls="links" aria-expanded="false">
-                ☰
-            </button>
-
+            <button class="icon" id="menu" type="button"
+                    aria-label="메뉴 열기" aria-controls="links"
+                    aria-expanded="false">☰</button>
         </nav>
-
     </header>
 
-
-    <!-- 메인 콘텐츠 시작 -->
-
     <main id="main">
-
-        <!-- ==================== -->
-        <!-- STEP 04. Hero -->
-        <!-- ==================== -->
-
+        <!-- STEP 04. 첫 화면 -->
         <section id="home" aria-labelledby="hello">
-
-            <!-- 배경 이미지 영역 -->
             <div class="scene" aria-hidden="true"></div>
 
             <div class="wrap hero">
-
                 <p class="eyebrow">
-                    <span aria-hidden="true">&lt;/&gt;</span>
-                    Frontend Developer
+                    <span aria-hidden="true">&lt;/&gt;</span> Frontend Student
                 </p>
 
-                <h1 id="hello">
-                    안녕하세요,<br>
-                    <em>준영</em>입니다<span>.</span>
-                </h1>
+                <h1 id="hello">안녕하세요,<br><em>박준영</em>입니다<span>.</span></h1>
 
                 <p class="intro">
-                    일상의 작은 불편을 발견하고,<br>
-                    누구나 쓰기 편한 웹을 만듭니다.
+                    충남대학교 경영 26학번입니다.<br>
+                    프론트엔드를 공부하고 있습니다.
                 </p>
 
                 <div class="actions">
-
-                    <a class="button primary" href="#projects">
-                        프로젝트 보기
-                    </a>
-
-                    <a class="button" href="#contact">
-                        연락하기
-                    </a>
-
+                    <a class="button primary" href="#projects">프로젝트 보기</a>
+                    <a class="button" href="#contact">연락하기</a>
                 </div>
-
             </div>
-
         </section>
 
-
-        <!-- ==================== -->
-        <!-- STEP 05. About Me -->
-        <!-- ==================== -->
-
+        <!-- STEP 05. 자기소개 -->
         <section id="about" class="section wrap">
-
             <h2>About Me</h2>
 
             <div class="bio reveal">
+                <img src="./images/profile.svg" alt="박준영의 이니셜 JY"
+                     width="200" height="200">
 
-                <!-- 프로필 이미지 -->
-                <img src="./images/profile.svg" alt="기본 프로필 아이콘" width="200" height="200">
-
-                <!-- 자기소개 -->
                 <div class="bio-text">
-
-                    <h3>
-                        다양한 분야의 지식을 연결하며 성장합니다.
-                    </h3>
-
-                    <p>
-                        안녕하세요. 충남대학교에 재학 중인
-                        대학생 본인이름입니다.
-                    </p>
-
-                    <p>
-                        경제와 금융, 인공지능 및 생산성 향상에
-                        관심을 가지고 있습니다.
-                    </p>
-
-                    <p>
-                        현재는 웹 개발을 공부하며 일상에서 발견한
-                        문제들을 직접 해결할 수 있는 서비스를
-                        만들어 나가고 있습니다.
-                    </p>
+                    <h3>기록은 짧게, 공부할 시간은 길게.</h3>
+                    <p>대학에 입학하면서 자취를 시작했습니다. 처음엔 오늘 뭘 먹을지가 고민이었는데, 이제는 한 끼에 얼마를 쓸지도 함께 생각합니다.</p>
+                    <p>그래서 금액만 입력하면 오늘 쓴 돈을 바로 볼 수 있는 가계부를 만들었습니다.</p>
+                    <p>공부할 때도 계획을 적는 데 시간을 많이 쓰고 싶지 않습니다. 오늘 할 일을 고르고 바로 집중할 수 있도록 할 일 목록과 25분 타이머도 만들었습니다.</p>
 
                     <ul class="interests">
-                        <li>Economics</li>
-                        <li>Finance</li>
-                        <li>Artificial Intelligence</li>
-                        <li>Web Development</li>
-                        <li>Productivity</li>
+                        <li>프론트엔드</li>
+                        <li>경영학</li>
+                        <li>경제</li>
+                        <li>생산성</li>
                     </ul>
-
                 </div>
-
             </div>
-
         </section>
 
-
-        <!-- ==================== -->
-        <!-- STEP 06. Skills -->
-        <!-- ==================== -->
-
+        <!-- STEP 06. 기술 -->
         <section id="skills" class="section tint">
-
             <div class="wrap">
-
                 <h2>Skills</h2>
 
                 <ul class="skills reveal">
-
-                    <!-- HTML -->
                     <li class="skill-card">
-
-                        <b aria-hidden="true">
-                            &lt;/&gt;
-                        </b>
-
+                        <b aria-hidden="true">&lt;/&gt;</b>
                         <h3>HTML</h3>
-
-                        <p>
-                            시맨틱 태그를 활용하여
-                            웹페이지의 구조를 설계합니다.
-                        </p>
-
+                        <p>시맨틱 태그를 활용하여 웹페이지의 구조를 설계합니다.</p>
                     </li>
 
-                    <!-- CSS -->
                     <li class="skill-card">
-
                         <b aria-hidden="true">#</b>
-
                         <h3>CSS</h3>
-
-                        <p>
-                            Flexbox와 Grid를 활용하여
-                            반응형 웹페이지를 구현합니다.
-                        </p>
-
+                        <p>Flexbox와 Grid를 활용하여 반응형 웹페이지를 구현합니다.</p>
                     </li>
 
-                    <!-- JavaScript -->
                     <li class="skill-card">
-
                         <b aria-hidden="true">JS</b>
-
                         <h3>JavaScript</h3>
-
-                        <p>
-                            DOM 조작과 이벤트 처리를 통해
-                            동적인 웹페이지를 구현합니다.
-                        </p>
-
+                        <p>DOM 조작과 이벤트 처리를 통해 동적인 웹페이지를 구현합니다.</p>
                     </li>
-
                 </ul>
-
             </div>
-
         </section>
 
-
-        <!-- ==================== -->
-        <!-- STEP 07. Projects -->
-        <!-- ==================== -->
-
+        <!-- STEP 07. 프로젝트 -->
         <section id="projects" class="section wrap">
-
             <h2>Projects</h2>
+            <p class="notice" id="status" role="status">프로젝트를 준비하고 있습니다.</p>
+            <button type="button" class="button" id="retry" hidden>다시 시도</button>
 
-            <!-- 상태 메시지 -->
-            <p class="notice" id="status" role="status">
-                프로젝트를 준비하고 있습니다.
-            </p>
-
-            <!-- 재시도 버튼 -->
-            <button type="button" class="button" id="retry" hidden>
-                다시 시도
-            </button>
-
-            <!-- JavaScript로 카드 생성 -->
+            <!-- JavaScript가 이 안에 프로젝트 카드를 추가합니다. -->
             <div class="grid" id="cards"></div>
-
         </section>
 
-
-        <!-- ==================== -->
-        <!-- STEP 08. Contact -->
-        <!-- ==================== -->
-
+        <!-- STEP 08. 문의 -->
         <section id="contact" class="section tint">
-
             <div class="wrap">
-
                 <h2>Contact</h2>
-
-                <p class="notice">
-                    연습용 문의 양식입니다.
-                    실제 이메일은 전송되지 않습니다.
-                </p>
+                <p class="notice">연습용 문의 양식입니다. 실제 이메일은 전송되지 않습니다.</p>
 
                 <form id="contact-form" autocomplete="off">
-
-                    <!-- 이름 -->
                     <label for="name">이름</label>
-
-                    <input type="text" id="name" placeholder="이름을 입력해 주세요" aria-describedby="name-error" required>
-
+                    <input type="text" id="name" placeholder="이름을 입력해 주세요"
+                           aria-describedby="name-error" required>
                     <small id="name-error"></small>
 
-
-                    <!-- 이메일 -->
                     <label for="email">이메일</label>
-
-                    <input type="email" id="email" placeholder="hello@example.com" aria-describedby="email-error"
-                        required>
-
+                    <input type="email" id="email" placeholder="hello@example.com"
+                           aria-describedby="email-error" required>
                     <small id="email-error"></small>
 
-
-                    <!-- 메시지 -->
                     <label for="message">메시지</label>
-
-                    <textarea id="message" rows="5" placeholder="메시지를 입력해 주세요" aria-describedby="message-error"
-                        required></textarea>
-
+                    <textarea id="message" rows="5" placeholder="메시지를 입력해 주세요"
+                              aria-describedby="message-error" required></textarea>
                     <small id="message-error"></small>
 
-
-                    <!-- 제출 버튼 -->
-                    <button type="submit" class="button primary">
-                        입력 확인
-                    </button>
-
-                    <!-- 결과 메시지 -->
+                    <button type="submit" class="button primary">입력 확인</button>
                     <p id="result" role="status"></p>
-
                 </form>
-
             </div>
-
         </section>
-
     </main>
 
-
-    <!-- ==================== -->
-    <!-- STEP 09. Footer -->
-    <!-- ==================== -->
-
+    <!-- STEP 09. 하단, 맨 위로 버튼, 프로젝트 실행 창 -->
     <footer class="wrap">
-
-        <span>
-            &copy; 2026 Haneul. All rights reserved.
-        </span>
+        <span>&copy; 2026 박준영. All rights reserved.</span>
 
         <div class="social-links">
-
-            <a id="social" href="https://github.com/" target="_blank" rel="noopener noreferrer">
-                GitHub
-            </a>
-
+            <a id="social" hidden href="https://github.com/"
+               target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
-
     </footer>
 
-
-    <!-- 맨 위로 이동 버튼 -->
-
-    <a href="#home" id="top" class="icon" aria-label="맨 위로 이동" hidden>
-        ↑
-    </a>
-
-
-    <!-- 프로젝트 실행 모달 -->
+    <a href="#home" id="top" class="icon" aria-label="맨 위로 이동" hidden>↑</a>
 
     <dialog id="demo" aria-labelledby="demo-title">
-
-        <button type="button" class="icon" id="close" aria-label="닫기">
-            &times;
-        </button>
-
+        <button type="button" class="icon" id="close" aria-label="닫기">&times;</button>
         <h3 id="demo-title"></h3>
-
         <div id="player"></div>
-
     </dialog>
-
 </body>
-
 </html>

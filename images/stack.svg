@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 500" fill="none">
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#8292bc"/>
+    </pattern>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .5 -1 .5 280 240)">
+      <path d="M40 0H0V40" stroke="#90a7e3" stroke-width="1.5"/>
+    </pattern>
+    <linearGradient id="blue" x2=".8" y2="1">
+      <stop stop-color="#7094ff"/><stop offset=".65" stop-color="#2b54f7"/><stop offset="1" stop-color="#1644ed"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#345cff"/><stop offset=".49" stop-color="#1740df"/><stop offset=".51" stop-color="#1132b7"/><stop offset="1" stop-color="#082dbf"/>
+    </linearGradient>
+    <linearGradient id="black" x2=".95" y2=".6">
+      <stop stop-color="#515c75"/><stop offset="1" stop-color="#172033"/>
+    </linearGradient>
+    <path id="plate" d="M260 48Q280 38 300 48L468 132Q488 142 468 152L300 236Q280 246 260 236L92 152Q72 142 92 132Z"/>
+    <path id="rim" d="M82 142V159Q82 164 92 169L260 253Q280 263 300 253L468 169Q478 164 478 159V142L280 215Z"/>
+    <filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="15"/></filter>
+  </defs>
+  <rect x="12" y="15" width="538" height="468" fill="url(#dots)" opacity=".44"/>
+  <path d="M25 95h18m-9-9v18m457 296h18m-9-9v18M402 37h12m-6-6v12M119 437h14m-7-7v14" stroke="#8192b1" stroke-width="1.6"/>
+  <use href="#plate" y="225" fill="#1d3074" filter="url(#blur)" opacity=".23"/>
+  <g transform="translate(0 196)">
+    <use href="#rim" fill="#0a1022"/>
+    <use href="#plate" fill="url(#black)" stroke="#707f99" stroke-width="1.5"/>
+    <path d="m118 156 134 67" stroke="#8793ab" stroke-width="2"/>
+    <path d="m427 182 26-13" stroke="#65cfff" stroke-linecap="round" stroke-width="4"/>
+  </g>
+  <path d="M102 143V340M458 143V340M280 230V433" stroke="#7187c4" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <g transform="translate(0 98)">
+    <use href="#rim" fill="#a8bfff" stroke="#829fea"/>
+    <use href="#plate" fill="#f5f9ff" stroke="#809ef8" stroke-width="2"/>
+    <use href="#plate" fill="url(#grid)"/>
+    <use href="#plate" transform="translate(56 43) scale(.8)" fill="#2953ef" opacity=".2" filter="url(#blur)"/>
+  </g>
+  <use href="#rim" fill="url(#edge)"/>
+  <use href="#plate" fill="url(#blue)" stroke="#7599ff" stroke-width="1.5"/>
+  <g transform="matrix(1 .5 -1 .5 280 142)" stroke="#fff" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m-45 -33 -36 33 36 33M45 -33 81 0 45 33M12 -50l-24 100"/>
+  </g>
+  <path d="M401 109 445 65h37M158 266l-48-48H63m332 144 46-46h56" stroke="#8293bb" stroke-width="1.5"/>
+  <g fill="#fff" stroke="#2855ed" stroke-width="2">
+    <circle cx="401" cy="109" r="5"/><circle cx="158" cy="266" r="5"/><circle cx="395" cy="362" r="5"/>
+  </g>
+  <g fill="#f8faff" stroke="#b6c5e5">
+    <rect x="452" y="47" width="66" height="36" rx="8"/>
+    <rect x="23" y="200" width="70" height="36" rx="8"/>
+    <rect x="449" y="298" width="86" height="36" rx="8"/>
+  </g>
+  <g fill="#172747" font-family="monospace" font-weight="bold" font-size="17" text-anchor="middle">
+    <text x="485" y="71">JS</text><text x="58" y="224">CSS</text><text x="492" y="322">HTML</text>
+  </g>
+</svg>

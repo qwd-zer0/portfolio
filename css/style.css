@@ -1,0 +1,593 @@
+/* STEP 10. 글꼴과 공통 변수 */
+@font-face {
+    font-family: Pretendard;
+    src: url("../fonts/pretendard.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    --paper: #fff;
+    --ink: #102346;
+    --text: #425471;
+    --blue: #195fe3;
+    --wash: #f3f8ff;
+    --line: #dce6f2;
+    --error: #b52641;
+    --font: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --space: 4rem;
+    --gap: 1.5rem;
+    --bar: 66px;
+    --shadow: 0 8px 28px #10234610;
+    --sky: #d5f3ff;
+    --shade: transparent;
+}
+
+/* STEP 11. 초기화와 공통 레이아웃 */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+[hidden] {
+    display: none !important;
+}
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--bar);
+}
+body,
+h1,
+h2,
+h3,
+p,
+ul {
+    margin: 0;
+}
+body {
+    color: var(--ink);
+    background: var(--paper);
+    font: 1rem/1.65 var(--font);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+p {
+    color: var(--text);
+}
+a {
+    color: inherit;
+    text-decoration: none;
+}
+ul {
+    padding: 0;
+    list-style: none;
+}
+button,
+input,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+button {
+    cursor: pointer;
+}
+:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+}
+.wrap {
+    width: min(86%, 1152px);
+    margin-inline: auto;
+}
+.section {
+    padding-block: var(--space);
+}
+.tint {
+    background: var(--wash);
+}
+h2 {
+    text-align: center;
+    font-size: clamp(2rem, 3.3vw, 2.8rem);
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+}
+h2::before,
+h2::after {
+    content: "✦";
+    color: var(--blue);
+    font-size: 0.5em;
+    margin: 0 0.7em;
+    vertical-align: middle;
+}
+h3 {
+    font-size: 1.4rem;
+    line-height: 1.4;
+    letter-spacing: -0.035em;
+}
+.notice {
+    text-align: center;
+    margin-top: 1rem;
+}
+
+/* STEP 12. 메뉴와 버튼 */
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--paper);
+    transition: background 0.2s;
+}
+.header.scrolled {
+    background: var(--wash);
+    box-shadow: var(--shadow);
+}
+.bar,
+.logo,
+.actions,
+.button,
+.icon,
+footer {
+    display: flex;
+    align-items: center;
+}
+.bar {
+    height: var(--bar);
+    gap: 0.65rem;
+}
+.logo {
+    margin-right: auto;
+    gap: 0.5rem;
+    font-weight: 850;
+    font-size: 1.5rem;
+    letter-spacing: -0.055em;
+}
+.logo::before {
+    content: "";
+    width: 32px;
+    height: 26px;
+    background: url("../images/cloud.svg") center/contain no-repeat;
+}
+.links {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 1rem 7%;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+}
+.links.active {
+    display: grid;
+}
+.links a {
+    padding-block: 0.6rem;
+    font-weight: 600;
+}
+.links a:hover,
+.links a[aria-current],
+footer a:hover {
+    color: var(--blue);
+}
+.button,
+.icon {
+    justify-content: center;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    transition:
+        transform 0.2s,
+        border-color 0.2s,
+        background 0.2s;
+}
+.button {
+    padding: 0.75rem 1.1rem;
+    border-radius: 12px;
+    font-weight: 650;
+}
+.icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+}
+.primary {
+    background: #195fe3;
+    color: white;
+    border-color: transparent;
+}
+.button:hover,
+.icon:hover {
+    transform: translateY(-2px);
+    border-color: var(--blue);
+}
+.primary:hover {
+    background: #1045b6;
+}
+
+/* STEP 13. 첫 화면 */
+#home {
+    position: relative;
+    isolation: isolate;
+    background: var(--sky);
+}
+.scene {
+    position: absolute;
+    inset: auto 0 0;
+    height: min(88vw, 410px);
+    z-index: -1;
+    background:
+        linear-gradient(var(--sky), transparent 33%),
+        linear-gradient(var(--shade), var(--shade)),
+        url("../images/coast.png") 91% bottom / cover no-repeat;
+}
+.hero {
+    padding-block: 3rem min(74vw, 350px);
+}
+.eyebrow {
+    color: var(--blue);
+    font-weight: 700;
+}
+.eyebrow span {
+    font-family: monospace;
+    margin-right: 0.4rem;
+}
+h1 {
+    margin-block: 1rem 1.3rem;
+    font-size: clamp(2.7rem, 12.6vw, 4.2rem);
+    font-weight: 820;
+    line-height: 1.16;
+    letter-spacing: -0.058em;
+}
+h1 em,
+h1 span {
+    color: var(--blue);
+    font-style: normal;
+}
+.intro {
+    color: var(--ink);
+    font-size: 1.08rem;
+}
+.actions {
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1.75rem;
+}
+
+/* STEP 14. 자기소개 */
+.bio,
+.skills,
+.grid {
+    display: grid;
+    gap: var(--gap);
+    margin-top: 2.5rem;
+}
+.bio {
+    max-width: 900px;
+    margin-inline: auto;
+    align-items: center;
+}
+.bio img {
+    width: min(180px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+    justify-self: center;
+}
+.bio-text p {
+    margin-top: 0.65rem;
+}
+.interests {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+.interests li {
+    padding: 0.3rem 0.8rem;
+    color: var(--blue);
+    background: var(--wash);
+    border-radius: 2rem;
+    font-size: 0.9rem;
+}
+
+/* STEP 15. 기술 카드 */
+.skill-card,
+.card {
+    min-width: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+    transition:
+        transform 0.25s,
+        border-color 0.25s;
+}
+.skill-card:hover,
+.card:hover {
+    transform: translateY(-5px);
+    border-color: var(--blue);
+}
+.skill-card b {
+    color: var(--blue);
+    font: bold 1.7rem monospace;
+}
+.skill-card h3,
+.skill-card p,
+.card p {
+    margin-top: 0.75rem;
+}
+
+/* STEP 16. 프로젝트와 예시 카드 */
+.grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+}
+.grid:empty {
+    margin: 0;
+}
+.card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.card span,
+.card a {
+    color: var(--blue);
+}
+.card p {
+    flex: 1;
+}
+.card .button {
+    margin-top: 1rem;
+}
+#retry {
+    margin: 1.5rem auto;
+}
+.cover {
+    display: grid;
+    place-items: center;
+    margin: -1.5rem -1.5rem 1.5rem;
+    height: 155px;
+}
+.card .timer {
+    background: #ddebff;
+    color: #134ebd;
+}
+.card .money {
+    background: #d7f6e9;
+    color: #126148;
+}
+.card .tasks {
+    background: #f1e4ff;
+    color: #653da9;
+}
+.cover svg {
+    width: 86px;
+    height: 86px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+}
+
+/* STEP 17. 문의 양식 */
+#contact-form {
+    display: grid;
+    max-width: 610px;
+    margin: 2rem auto 0;
+}
+label {
+    font-weight: 650;
+    margin-bottom: 0.4rem;
+}
+input,
+textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+}
+textarea {
+    resize: vertical;
+}
+[aria-invalid="true"] {
+    border-color: var(--error);
+}
+small {
+    color: var(--error);
+    min-height: 1.8rem;
+}
+#result {
+    color: var(--blue);
+    margin-top: 0.6rem;
+}
+
+/* STEP 18. 하단과 모달 */
+footer {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-block: 2rem;
+    color: var(--text);
+}
+.social-links {
+    display: flex;
+    gap: 1rem;
+    font-weight: 650;
+}
+#top {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    box-shadow: var(--shadow);
+}
+#demo {
+    width: min(92%, 450px);
+    padding: 2rem 1.5rem;
+    background: var(--paper);
+    color: var(--ink);
+    border: 0;
+    border-radius: 20px;
+}
+#demo::backdrop {
+    background: #0a183c8c;
+}
+#close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 1.5rem;
+}
+#demo-title {
+    padding-right: 2.5rem;
+}
+#player {
+    margin-top: 1.5rem;
+}
+#player form,
+#player li {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-block: 0.7rem;
+}
+#player .button {
+    flex-shrink: 0;
+}
+#player li {
+    justify-content: space-between;
+}
+#player li button {
+    border: 0;
+    background: none;
+    color: var(--blue);
+    white-space: nowrap;
+}
+#player input[type="checkbox"] {
+    width: 1rem;
+    margin-right: 0.5rem;
+}
+#player input:checked + span {
+    text-decoration: line-through;
+}
+#player output {
+    color: var(--blue);
+    font-size: 2rem;
+    font-weight: 750;
+}
+#player .clock {
+    display: block;
+    background: var(--wash);
+    text-align: center;
+    font-size: 3.5rem;
+    font-variant-numeric: tabular-nums;
+}
+#player .actions {
+    justify-content: center;
+}
+#player p {
+    margin-top: 1rem;
+}
+
+/* STEP 19. 태블릿과 데스크톱 */
+@media (min-width: 768px) {
+    :root {
+        --bar: 76px;
+        --space: 5rem;
+    }
+    .bar {
+        gap: 2rem;
+    }
+    #menu {
+        display: none;
+    }
+    .links,
+    .links.active {
+        display: flex;
+        position: static;
+        gap: 1.5rem;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+    .scene {
+        inset: 0;
+        height: auto;
+        background:
+            linear-gradient(90deg, var(--sky), var(--sky) 23%, var(--shade) 72%),
+            url("../images/coast.png") 79% center / cover no-repeat;
+    }
+    .hero {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: clamp(490px, 46vw, 800px);
+        padding-block: 3.5rem 5.6rem;
+    }
+    h1 {
+        font-size: clamp(3.5rem, 5.65vw, 6rem);
+    }
+    .bio {
+        grid-template-columns: 200px 1fr;
+        gap: 3rem;
+    }
+    .skills {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+@media (min-width: 1024px) {
+    :root {
+        --bar: 82px;
+    }
+    .logo {
+        font-size: 1.8rem;
+    }
+    .links {
+        gap: 2.5rem;
+    }
+    .intro {
+        font-size: 1.3rem;
+    }
+    .button {
+        padding: 0.85rem 1.5rem;
+    }
+    .bio img {
+        width: 200px;
+    }
+}
+
+/* STEP 20. 다크 모드와 스크롤 애니메이션 */
+[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #101c32;
+    --ink: #f5f9ff;
+    --text: #c1d2e8;
+    --blue: #92c8ff;
+    --wash: #152740;
+    --line: #354961;
+    --error: #ff97ab;
+    --sky: #172c50;
+    --shade: #0c1d4166;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .reveal {
+        transition:
+            opacity 0.5s,
+            transform 0.5s;
+    }
+    .reveal.waiting {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+}
