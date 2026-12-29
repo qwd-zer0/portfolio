@@ -1,86 +1,103 @@
 "use strict";
 
-// STEP 26. GitHub 공개 저장소 카드
-// 따옴표 안에 공개 GitHub 아이디만 입력한다. 비워 두면 외부 요청을 생략한다.
-const githubUser = "qwd-zer0";
 const cards = document.querySelector("#cards");
 const statusText = document.querySelector("#status");
-const retryButton = document.querySelector("#retry");
-const social = document.querySelector("#social");
+const retry = document.querySelector("#retry");
+const filters = document.querySelector("#filters");
+const projectState = { phase: "loading", repos: [], language: "전체", error: "" };
 
-// 저장소 정보 한 건을 article 요소 한 개로 변환한다.
-function makeCard({ name, language, description, html_url }) {
+// 외부 데이터는 HTML로 해석되지 않도록 텍스트와 속성으로 넣는다.
+function makeRepo({ name, description, language, stargazers_count, updated_at }) {
     const article = document.createElement("article");
-    article.classList.add("card");
-    // 고정된 뼈대만 HTML로 만들고 외부 데이터는 텍스트로 넣는다.
-    article.innerHTML = `
-    <span class="language"></span>
-    <h3></h3>
-    <p></p>
-  `;
-    article.querySelector("span").textContent = language || "기타";
-    article.querySelector("p").textContent = description ||
-        (name === "portfolio" ? "지금 보고 계신 포트폴리오의 HTML, CSS, JavaScript 코드입니다." : "등록된 설명이 없습니다.");
-    const title = article.querySelector("h3");
-    if (typeof html_url === "string" && html_url.startsWith("https://github.com/")) {
-        const link = document.createElement("a");
-        link.href = html_url;
-        link.textContent = name;
-        title.append(link);
-    } else {
-        title.textContent = name;
-    }
+    article.classList.add("card", "repo");
+    const title = document.createElement("h3");
+    const link = document.createElement("a");
+    link.href = `https://github.com/${GITHUB_USER}/${encodeURIComponent(name)}`;
+    link.textContent = name;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    title.append(link);
+    const intro = document.createElement("p");
+    intro.textContent = description || (name === "portfolio"
+        ? "지금 보고 계신 준영의 노트 소스 코드예요." : "GitHub에서 코드를 살펴보세요.");
+    const meta = document.createElement("div");
+    meta.classList.add("meta");
+    const updated = new Date(updated_at).toLocaleDateString("ko-KR");
+    [language, `★ ${stargazers_count}`, `${updated} 수정`].forEach(value => {
+        const span = document.createElement("span");
+        span.textContent = value;
+        meta.append(span);
+    });
+    article.append(title, intro, meta);
     return article;
 }
 
-// STEP 27. 상태에 맞춰 목록과 안내 문구를 함께 바꾼다.
-function renderProjects(state, repos = [], detail = "") {
-    const messages = {
-        loading: "프로젝트를 불러오는 중입니다…",
-        success: `공개 저장소 ${repos.length}개 · 최근 업데이트 순`,
-        empty: "표시할 프로젝트가 없습니다.",
-        error: "프로젝트를 불러올 수 없습니다. " + detail,
-    };
-    cards.setAttribute("aria-busy", String(state === "loading"));
-    statusText.textContent = messages[state];
-    retryButton.hidden = state !== "error";
-    cards.replaceChildren(...repos.map(makeCard));
-}
-
-// STEP 28. 계정을 설정했을 때만 실제 공개 저장소를 요청한다.
-async function loadProjects() {
-    const user = githubUser.trim();
-    if (!user) {
-        renderProjects("empty");
+function renderProjects() {
+    const { phase, repos, language, error } = projectState;
+    cards.replaceChildren();
+    retry.hidden = phase !== "error";
+    cards.setAttribute("aria-busy", String(phase === "loading"));
+    if (phase === "loading") {
+        statusText.textContent = "프로젝트 로딩 중…";
         return;
     }
+    if (phase === "error") {
+        statusText.textContent = "프로젝트를 불러올 수 없습니다. " + error;
+        return;
+    }
+    const visible = repos.filter(repo => language === "전체" || repo.language === language);
+    statusText.textContent = visible.length ? "" : "표시할 프로젝트가 없습니다.";
+    cards.replaceChildren(...visible.map(makeRepo));
+    filters.querySelectorAll("button").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.textContent === language));
+    });
+}
 
-    social.hidden = false;
-    social.href = `https://github.com/${encodeURIComponent(user)}`;
-    renderProjects("loading");
+function renderFilters() {
+    filters.replaceChildren();
+    if (!projectState.repos.length) return;
+    const languages = new Set(projectState.repos.map(repo => repo.language));
+    ["전체", ...languages].forEach(language => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = language;
+        button.addEventListener("click", () => {
+            projectState.language = language;
+            renderProjects();
+        });
+        filters.append(button);
+    });
+}
+
+async function loadProjects() {
+    projectState.phase = "loading";
+    projectState.language = "전체";
+    projectState.repos = [];
+    renderFilters();
+    renderProjects();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
     try {
-        const url = `https://api.github.com/users/${encodeURIComponent(user)}/repos?sort=updated&per_page=30`;
-        const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-        if (response.status === 403 || response.status === 429) {
-            renderProjects(
-                "error",
-                [],
-                "접근 제한 또는 요청 횟수 제한이 있습니다. 잠시 후 다시 시도해 주세요.",
-            );
-            return;
+        const url = `https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=100`;
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) {
+            if ([403, 429].includes(response.status)) throw new Error("limit");
+            throw new Error("request");
         }
-        if (response.status === 404) {
-            renderProjects("error", [], "GitHub 아이디가 맞는지 확인해 주세요.");
-            return;
-        }
-        if (!response.ok) throw new Error("HTTP 요청 실패");
-        const repos = await response.json();
-        if (!Array.isArray(repos)) throw new Error("잘못된 응답 형식");
-        renderProjects(repos.length ? "success" : "empty", repos);
-    } catch {
-        renderProjects("error", [], "인터넷 연결을 확인한 뒤 다시 시도해 주세요.");
+        const data = await response.json();
+        projectState.repos = data.map(repo => ({ ...repo, language: repo.language || "기타" }));
+        projectState.phase = data.length ? "success" : "empty";
+    } catch (error) {
+        projectState.phase = "error";
+        projectState.error = error.message === "limit"
+            ? "GitHub 요청이 제한됐어요. 잠시 후 다시 시도해 주세요."
+            : "연결을 확인하고 다시 시도해 주세요.";
+    } finally {
+        clearTimeout(timeout);
+        renderFilters();
+        renderProjects();
     }
 }
 
-retryButton.addEventListener("click", loadProjects);
+retry.addEventListener("click", loadProjects);
 loadProjects();

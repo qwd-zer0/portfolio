@@ -1,53 +1,89 @@
 "use strict";
 
-// STEP 25. HTML의 required와 type=email은 유지하고, 안내 문구는 직접 표시한다.
 const contactForm = document.querySelector("#contact-form");
-const fields = contactForm.querySelectorAll("input, textarea");
-const resultText = document.querySelector("#result");
+const fields = [...contactForm.querySelectorAll("input, textarea")];
+const result = document.querySelector("#result");
+const submit = contactForm.querySelector("button");
 const requiredMessages = {
     name: "이름을 입력해 주세요.",
     email: "이메일을 입력해 주세요.",
-    message: "메시지를 입력해 주세요.",
+    message: "메시지를 입력해 주세요."
 };
+const configured = /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9_-]+\/?$/.test(FORMSPREE_URL.trim());
+const formState = { errors: {}, sending: false };
 
-function validateField(field) {
-    const error = document.querySelector(`#${field.id}-error`);
-    let message = "";
+if (configured) {
+    document.querySelector("#form-note").textContent =
+        "궁금한 점이나 하고 싶은 말을 남겨 주세요. 보내기를 누르면 이름, 이메일, 메시지가 Formspree를 통해 전달돼요.";
+    submit.textContent = "메시지 보내기";
+}
+submit.disabled = false;
 
-    if (!field.value.trim()) {
-        message = requiredMessages[field.id];
-    } else if (field.type === "email" && field.validity.typeMismatch) {
-        message = "올바른 이메일 주소를 입력해 주세요.";
+function validate(field) {
+    const value = field.value.trim();
+    let error = "";
+    if (!value) error = requiredMessages[field.id];
+    else if (field.type === "email" &&
+        (field.validity.typeMismatch || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))) {
+        error = "올바른 이메일 주소를 입력해 주세요.";
     }
-
-    error.textContent = message;
-    field.setAttribute("aria-invalid", String(message !== ""));
-    return message === "";
+    formState.errors[field.id] = error;
+    document.querySelector(`#${field.id}-error`).textContent = formState.errors[field.id];
+    field.setAttribute("aria-invalid", String(Boolean(error)));
+    return !error;
 }
 
-fields.forEach((field) => {
-    const error = document.querySelector(`#${field.id}-error`);
-    error.setAttribute("aria-live", "polite");
-    field.addEventListener("input", () => {
-        resultText.textContent = "";
-        validateField(field);
-    });
+contactForm.addEventListener("input", event => {
+    validate(event.target);
+    result.textContent = "";
+    result.classList.remove("error");
 });
 
-contactForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    fields.forEach(validateField);
+function setSending(sending) {
+    formState.sending = sending;
+    submit.disabled = sending;
+    fields.forEach(field => { field.readOnly = sending; });
+    submit.textContent = sending ? "전송 중…" : "메시지 보내기";
+}
 
-    const firstError = contactForm.querySelector('[aria-invalid="true"]');
-    if (firstError) {
-        resultText.textContent = "";
-        firstError.focus();
+contactForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (formState.sending) return;
+    result.textContent = "";
+    result.classList.remove("error");
+    const invalid = fields.filter(field => !validate(field));
+    if (invalid.length) {
+        invalid[0].focus();
+        return;
+    }
+    if (!configured) {
+        result.textContent = "입력 확인 완료! 현재는 이메일이 전송되지 않아요.";
         return;
     }
 
-    // 실습용 폼이므로 외부로 전송하거나 브라우저에 저장하지 않는다.
-    resultText.textContent = "입력 확인 완료! 실제 이메일은 전송되지 않았습니다.";
+    // 수신처가 설정된 경우에만 전송한다. 실패 시 사용자가 쓴 내용을 유지한다.
+    const data = new FormData(contactForm);
+    fields.forEach(field => data.set(field.name, field.value.trim()));
+    setSending(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    try {
+        const response = await fetch(FORMSPREE_URL.trim(), {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body: data,
+            signal: controller.signal
+        });
+        if (!response.ok) throw new Error("delivery");
+        const body = await response.json();
+        if (body.ok === false || body.errors?.length) throw new Error("delivery");
+        result.textContent = "메시지가 접수됐어요. 고맙습니다!";
+        contactForm.reset();
+    } catch {
+        result.classList.add("error");
+        result.textContent = "접수를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.";
+    } finally {
+        clearTimeout(timer);
+        setSending(false);
+    }
 });
-
-// JS가 정상 연결된 경우에만 브라우저 기본 오류 팝업을 끈다.
-contactForm.noValidate = true;

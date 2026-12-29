@@ -39,7 +39,6 @@ function makeTool({ name, type, description }) {
         <button class="launch" type="button" data-demo="${type}"
                 aria-label="${name} 직접 해보기" aria-haspopup="dialog">
             직접 해보기
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
         </button>
     `;
     return article;
@@ -150,7 +149,7 @@ function showList(isMoney) {
     player.innerHTML = `
         <output></output>
         <form>
-            <input required aria-label="${label}" placeholder="${label}">
+            <label for="demo-input" class="sr-only">${label}</label><input id="demo-input" required placeholder="${label}">
             <button type="submit" class="button primary">추가</button>
         </form>
         <ul></ul>
@@ -231,3 +230,4 @@ function showList(isMoney) {
     });
     drawList();
 }
+
