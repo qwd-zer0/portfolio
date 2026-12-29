@@ -81,7 +81,7 @@ header.scrolled {
 .bar, .brand, .actions, footer, .repo-head, .bio, #filters { display: flex; align-items: center; }
 .bar { height: var(--bar); }
 .brand { margin-right: auto; gap: 9px; font-size: 1.26rem; font-weight: 790; letter-spacing: -.052em; }
-.brand::before { content: ""; background: url("../images/notebook.svg") center / contain no-repeat; width: 32px; height: 35px; }
+.brand::before { content: ""; background: url("../images/portfolio.svg") center / contain no-repeat; width: 32px; height: 35px; }
 .icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
 .icon:hover { background-color: var(--soft); color: var(--blue); }
 #menu { order: 2; margin-right: -8px; }
@@ -252,4 +252,27 @@ dialog::backdrop { background-color: #07122c70; }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition: none !important; }
+}
+
+/* 프로젝트 입력과 연락 양식 */
+#contact-form ::placeholder, #player ::placeholder { color: #737b89; opacity: 1; }
+[data-theme="dark"] :is(#contact-form, #player) ::placeholder { color: #a1abbc; }
+#player .setup, #player form.ledger {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+#player .setup input:disabled { opacity: .72; }
+#player .ledger .full, #player .ledger button { grid-column: 1 / -1; }
+#player .ledger input { min-width: 0; max-width: 100%; }
+#player .expense { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+.expense strong { font-variant-numeric: tabular-nums; }
+#player .day-total { margin-top: 5px; font-size: .9rem; }
+#player .hint { color: var(--muted); font-size: .9rem; }
+@media (max-width: 450px) {
+    #player form.ledger { grid-template-columns: minmax(0,1fr); }
+    #player .expense { grid-template-columns: minmax(0,1fr) auto; }
+    .expense span { grid-column: 1 / -1; }
+    #player .clock { font-size: 2.65rem; }
 }

@@ -21,7 +21,7 @@ function makeRepo({ name, description, language, stargazers_count, updated_at })
     title.append(link);
     const intro = document.createElement("p");
     intro.textContent = description || (name === "portfolio"
-        ? "지금 보고 계신 준영의 노트 소스 코드예요." : "GitHub에서 코드를 살펴보세요.");
+        ? "지금 보고 계신 포트폴리오 소스 코드예요." : "GitHub에서 코드를 살펴보세요.");
     const meta = document.createElement("div");
     meta.classList.add("meta");
     const updated = new Date(updated_at).toLocaleDateString("ko-KR");

@@ -6,12 +6,12 @@ const tools = [
     {
         name: "집중 타이머",
         type: "timer",
-        description: "25분 동안 한 가지 일에 집중하세요. 잠시 멈췄다가 이어 갈 수 있습니다.",
+        description: "분과 초를 정해 집중하고, 필요하면 잠시 멈췄다가 이어 갈 수 있어요.",
     },
     {
         name: "하루 가계부",
         type: "money",
-        description: "식비와 생활비를 한 건씩 입력하면 오늘 쓴 금액을 더해 줍니다.",
+        description: "지출 제목과 금액을 기록하고 날짜별로 내역과 합계를 확인해요.",
     },
     {
         name: "오늘의 할 일",
@@ -63,7 +63,8 @@ toolGrid.addEventListener("click", (event) => {
     if (type === "timer") {
         showTimer();
     } else {
-        showList(type === "money");
+        if (type === "money") showLedger();
+        else showTasks();
     }
     dialog.showModal();
 });
@@ -71,7 +72,7 @@ toolGrid.addEventListener("click", (event) => {
 document.querySelector("#close").addEventListener("click", () => dialog.close());
 
 // STEP 30. 타이머는 종료 시각을 기준으로 남은 시간을 계산한다.
-const duration = 25 * 60 * 1000;
+let duration = 25 * 60 * 1000;
 let remaining = duration;
 let endTime = 0;
 let ticker;
@@ -83,6 +84,10 @@ dialog.addEventListener("close", () => {
 function showTimer() {
     player.innerHTML = `
         <output class="clock" aria-live="off"></output>
+        <div class="setup">
+            <div><label for="minutes">분</label><input type="number" inputmode="numeric" min="0" max="999" required id="minutes"></div>
+            <div><label for="seconds">초</label><input type="number" inputmode="numeric" min="0" max="59" required id="seconds"></div>
+        </div>
         <div class="actions">
             <button type="button" class="button primary" id="play"></button>
             <button type="button" class="button" id="reset">초기화</button>
@@ -94,6 +99,26 @@ function showTimer() {
     const notice = player.querySelector("p");
     const twoDigits = (n) => String(n).padStart(2, "0");
 
+    const minutes = player.querySelector("#minutes");
+    const secondsInput = player.querySelector("#seconds");
+    function showDuration() {
+        minutes.value = Math.floor(duration / 60000);
+        secondsInput.value = (duration / 1000) % 60;
+        play.disabled = false;
+    }
+    showDuration();
+    player.querySelector(".setup").addEventListener("input", () => {
+        const ms = (minutes.valueAsNumber * 60 + secondsInput.valueAsNumber) * 1000;
+        if (!minutes.validity.valid || !secondsInput.validity.valid || !(ms > 0)) {
+            play.disabled = true;
+            clock.textContent = "--:--";
+            notice.textContent = "분은 0~999, 초는 0~59 사이의 정수로 총 1초 이상 설정해 주세요.";
+            return;
+        }
+        duration = remaining = ms;
+        renderTimer();
+    });
+
     function renderTimer() {
         if (endTime) {
             remaining = Math.max(0, endTime - Date.now());
@@ -103,6 +128,8 @@ function showTimer() {
             }
         }
 
+        minutes.disabled = secondsInput.disabled = Boolean(endTime);
+        play.disabled = false;
         const seconds = Math.ceil(remaining / 1000);
         clock.textContent = twoDigits(Math.floor(seconds / 60)) + ":" + twoDigits(seconds % 60);
         let label = "시작";
@@ -135,6 +162,7 @@ function showTimer() {
         clearInterval(ticker);
         endTime = 0;
         remaining = duration;
+        showDuration();
         renderTimer();
     });
 
@@ -142,10 +170,78 @@ function showTimer() {
     if (endTime) ticker = setInterval(renderTimer, 250);
 }
 
-// STEP 31. 가계부와 할 일 목록은 같은 입력·추가·삭제 구조를 사용한다.
-function showList(isMoney) {
-    const data = isMoney ? expenses : todoList;
-    const label = isMoney ? "지출 금액(원)" : "할 일";
+// 날짜는 UTC가 아닌 기기의 현지 날짜를 사용한다.
+function showLedger() {
+    player.innerHTML = `
+        <div class="day-total"></div>
+        <output aria-label="선택한 날짜 지출 합계"></output>
+        <form class="ledger">
+            <div class="full"><label for="expense-title">지출 제목</label>
+                <input id="expense-title" maxlength="50" required placeholder="예) 점심 식사"></div>
+            <div><label for="amount">금액(원)</label>
+                <input id="amount" type="number" inputmode="numeric" min="1" max="999999999" step="1" required placeholder="예) 8000"></div>
+            <div><label for="expense-date">날짜</label>
+                <input type="date" id="expense-date" required></div>
+            <button type="submit" class="button primary">지출 추가</button>
+        </form>
+        <ul aria-label="지출 내역"></ul>
+        <p class="hint">날짜를 바꾸면 그날의 내역이 보여요. 새로고침하면 기록이 지워져요.</p>
+    `;
+    const title = player.querySelector("#expense-title");
+    const amount = player.querySelector("#amount");
+    const date = player.querySelector("#expense-date");
+    const list = player.querySelector("ul");
+    const won = value => value.toLocaleString("ko-KR") + "원";
+    const now = new Date();
+    date.value = [now.getFullYear(), now.getMonth()+1, now.getDate()]
+        .map(n => String(n).padStart(2, "0")).join("-");
+
+    function renderDay() {
+        const items = expenses.filter(item => item.date === date.value);
+        player.querySelector(".day-total").textContent = date.value
+            ? `${date.value} · 지출 ${items.length}건` : "날짜를 선택해 주세요.";
+        player.querySelector("output").textContent = won(items.reduce((sum, item) => sum + item.amount, 0));
+        list.replaceChildren();
+        items.forEach(item => {
+            const row = document.createElement("li");
+            row.className = "expense";
+            const name = document.createElement("span");
+            name.textContent = item.title;
+            const value = document.createElement("strong");
+            value.textContent = won(item.amount);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "삭제";
+            button.setAttribute("aria-label", item.title + " 삭제");
+            button.addEventListener("click", () => {
+                expenses.splice(expenses.indexOf(item), 1);
+                renderDay();
+                title.focus();
+            });
+            row.append(name, value, button);
+            list.append(row);
+        });
+    }
+    date.addEventListener("input", renderDay);
+    title.addEventListener("input", () => title.setCustomValidity(""));
+    player.querySelector("form").addEventListener("submit", event => {
+        event.preventDefault();
+        if (!title.value.trim()) {
+            title.setCustomValidity("지출 제목을 입력해 주세요.");
+            title.reportValidity();
+            return;
+        }
+        expenses.unshift({ title: title.value.trim(), amount: amount.valueAsNumber, date: date.value });
+        title.value = amount.value = "";
+        renderDay();
+        title.focus();
+    });
+    renderDay();
+}
+
+function showTasks() {
+    const data = todoList;
+    const label = "할 일";
     player.innerHTML = `
         <output></output>
         <form>
@@ -159,50 +255,33 @@ function showList(isMoney) {
     const input = player.querySelector("input");
     const list = player.querySelector("ul");
     const total = player.querySelector("output");
-    if (isMoney) {
-        input.type = "number";
-        input.min = "1";
-        input.max = "999999999";
-        input.step = "1";
-        input.inputMode = "numeric";
-    } else {
-        input.maxLength = 60;
-        input.pattern = ".*\\S.*";
-        input.title = "공백 외에 한 글자 이상 입력해 주세요.";
-    }
+    input.maxLength = 60;
+    input.pattern = ".*\\S.*";
+    input.title = "공백 외에 한 글자 이상 입력해 주세요.";
 
     function updateTotal() {
-        if (isMoney) {
-            const sum = data.reduce((result, item) => result + item.value, 0);
-            total.textContent = sum.toLocaleString("ko-KR") + "원";
-        } else {
-            const doneCount = data.filter((item) => item.done).length;
-            total.textContent = `${doneCount} / ${data.length} 완료`;
-        }
+        const doneCount = data.filter((item) => item.done).length;
+        total.textContent = `${doneCount} / ${data.length} 완료`;
     }
 
     function drawList() {
         list.replaceChildren();
         data.forEach((item, index) => {
             const row = document.createElement("li");
-            if (isMoney) {
-                row.textContent = item.value.toLocaleString("ko-KR") + "원";
-            } else {
-                const task = document.createElement("label");
-                const box = document.createElement("input");
-                box.type = "checkbox";
-                box.checked = item.done;
-                box.addEventListener("change", () => {
-                    item.done = box.checked;
-                    updateTotal();
-                });
+            const task = document.createElement("label");
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.checked = item.done;
+            box.addEventListener("change", () => {
+                item.done = box.checked;
+                updateTotal();
+            });
 
-                // 사용자가 입력한 할 일은 HTML로 해석하지 않고 글자로 표시한다.
-                const text = document.createElement("span");
-                text.textContent = item.value;
-                task.append(box, text);
-                row.append(task);
-            }
+            // 사용자가 입력한 할 일은 HTML로 해석하지 않고 글자로 표시한다.
+            const text = document.createElement("span");
+            text.textContent = item.value;
+            task.append(box, text);
+            row.append(task);
 
             const remove = document.createElement("button");
             remove.type = "button";
@@ -222,7 +301,7 @@ function showList(isMoney) {
     player.querySelector("form").addEventListener("submit", (event) => {
         event.preventDefault();
         if (!input.value.trim() || !input.checkValidity()) return;
-        const value = isMoney ? input.valueAsNumber : input.value.trim();
+        const value = input.value.trim();
         data.unshift({ value, done: false });
         input.value = "";
         drawList();
