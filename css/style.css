@@ -100,7 +100,9 @@ header.scrolled {
 #home { display: grid; gap: 26px; align-items: center; padding-block: 40px 28px; }
 h1 { font-size: clamp(2.22rem, 9.8vw, 3rem); font-weight: 780; letter-spacing: -.056em; line-height: 1.24; }
 .greeting { position: relative; }
-.typing::after { content: ""; border-right: .055em solid var(--blue); margin-left: 4px; }
+.pending, h1 em.waiting::before { visibility: hidden; }
+.typing { position: relative; }
+.typing::after { content: ""; position: absolute; bottom: .07em; height: .92em; margin-left: 2px; border-right: .055em solid var(--blue); }
 h1 em { position: relative; color: var(--blue); font-style: normal; isolation: isolate; }
 h1 em::before {
     content: ""; position: absolute; z-index: -1; inset: auto -3% .01em; height: .17em;

@@ -86,20 +86,81 @@ if (!reduced.matches && "IntersectionObserver" in window) {
     document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
 }
 
-// 문장 전체를 보조 기술에 한 번만 읽히고 화면에서는 한 글자씩 표시한다.
-const greeting = document.querySelector("#typing");
-if (!reduced.matches) {
-    const text = greeting.textContent;
-    greeting.closest("h1").setAttribute("aria-label", greeting.closest("h1").textContent);
-    greeting.classList.add("typing");
-    let count = 1;
-    greeting.textContent = text.slice(0, count);
-    const interval = setInterval(() => {
-        count++;
-        greeting.textContent = text.slice(0, count);
-        if (count >= text.length) {
-            clearInterval(interval);
-            greeting.classList.remove("typing");
+// HTML 원문을 사용하므로 이름이나 설명을 바꿔도 JS를 고칠 필요가 없다.
+const introLines = document.querySelectorAll("#hello, #home .lead");
+let typingTimer;
+let restoreIntro = () => {};
+
+function playIntro() {
+    restoreIntro();
+    if (reduced.matches) return;
+
+    const parts = [];
+    const originals = [];
+    introLines.forEach(line => {
+        const original = [...line.childNodes];
+        const visual = document.createElement("span");
+        visual.setAttribute("aria-hidden", "true");
+        original.forEach(node => visual.append(node.cloneNode(true)));
+        const accessible = document.createElement("span");
+        accessible.className = "sr-only";
+        accessible.textContent = line.innerText.replace(/\n/g, " ");
+        originals.push(() => line.replaceChildren(...original));
+        line.replaceChildren(accessible, visual);
+
+        // 아직 읽지 않은 부분도 자리를 차지해 버튼과 그림이 움직이지 않는다.
+        const walker = document.createTreeWalker(visual, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(node => {
+            if (!node.textContent.trim()) return;
+            const letters = Array.from(node.textContent);
+            const typed = document.createElement("span");
+            const pending = document.createElement("span");
+            pending.className = "pending";
+            pending.textContent = node.textContent;
+            const name = node.parentElement.closest("em");
+            name?.classList.add("waiting");
+            node.replaceWith(typed, pending);
+            parts.push({ letters, typed, pending, name, delay: line.id === "hello" ? 85 : 43 });
+        });
+    });
+
+    restoreIntro = () => {
+        clearTimeout(typingTimer);
+        originals.forEach(restore => restore());
+        restoreIntro = () => {};
+    };
+    let part = 0;
+    let count = 0;
+    function tick() {
+        if (part === parts.length || reduced.matches) {
+            restoreIntro();
+            return;
         }
-    }, 110);
+        const { letters, typed, pending, name, delay } = parts[part];
+        name?.classList.remove("waiting");
+        typed.classList.add("typing");
+        count++;
+        typed.textContent = letters.slice(0, count).join("");
+        pending.textContent = letters.slice(count).join("");
+        if (count === letters.length) {
+            typed.classList.remove("typing");
+            part++;
+            count = 0;
+        }
+        typingTimer = setTimeout(tick, delay);
+    }
+    tick();
 }
+
+playIntro();
+document.querySelector(".brand").addEventListener("click", () => {
+    if (window.scrollY < 2) playIntro();
+    else {
+        restoreIntro();
+        typingTimer = setTimeout(playIntro, 600);
+        restoreIntro = () => clearTimeout(typingTimer);
+    }
+});
+reduced.addEventListener("change", () => restoreIntro());
