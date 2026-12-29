@@ -4,6 +4,8 @@ const cards = document.querySelector("#cards");
 const statusText = document.querySelector("#status");
 const retry = document.querySelector("#retry");
 const filters = document.querySelector("#filters");
+// STATE 객체는 개별 변수로 흩어질 요청 상태와 필터 값을 한곳에 모아 추적하기 쉽게 한다.
+// 이벤트 처리기는 상태를 바꾸고, renderProjects는 그 상태를 읽어 화면을 갱신한다.
 const projectState = { phase: "loading", repos: [], language: "전체", error: "" };
 
 // 외부 데이터는 HTML로 해석되지 않도록 텍스트와 속성으로 넣는다.

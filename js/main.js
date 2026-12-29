@@ -40,6 +40,8 @@ function setMenu(open) {
     menu.setAttribute("aria-expanded", String(open));
     menu.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
 }
+// onclick은 단일 동작을 지정하기 간단하지만 다시 대입하면 이전 핸들러를 교체한다.
+// addEventListener는 여러 리스너를 함께 등록할 수 있다. 개별 해제에는 같은 함수 참조가 필요하다.
 menu.addEventListener("click", () => setMenu(!links.classList.contains("active")));
 mobile.addEventListener("change", () => setMenu(false));
 document.addEventListener("click", event => {

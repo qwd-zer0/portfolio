@@ -4,6 +4,8 @@
     font-weight: 45 920;
     font-display: swap;
 }
+/* CSS 변수는 공통 값을 한 곳에서 관리해 유지보수를 쉽게 한다.
+   다크 모드에서는 변수 값만 재정의해 요소별 스타일을 복제하지 않고 테마를 전환한다. */
 :root {
     --font: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     --paper: #fff;
