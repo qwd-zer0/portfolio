@@ -57,7 +57,7 @@ contactForm.addEventListener("submit", async event => {
         return;
     }
     if (!configured) {
-        result.textContent = "입력 확인 완료! 현재는 이메일이 전송되지 않아요.";
+        result.textContent = "입력하신 내용의 형식이 올바릅니다.";
         return;
     }
 
